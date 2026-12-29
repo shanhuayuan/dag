@@ -23,6 +23,7 @@ type edge[S any] struct {
 	router Router[S]
 }
 
+
 type Graph[S any] struct {
 	nodes map[string]Node[S]
 	edges map[string]edge[S]
@@ -37,7 +38,7 @@ func NewGraph[S any]() *Graph[S] {
 }
 
 func (g *Graph[S]) fail(format string, args ...any) *Graph[S] {
-	g.errs = append(g.errs, fmt.Errorf(format, args))
+	g.errs = append(g.errs, fmt.Errorf(format, args...))
 	return g
 }
 
@@ -139,16 +140,17 @@ func (g *CompiledGraph[S]) Stream(ctx context.Context, state S) iter.Seq2[Step[S
 
 func (g *CompiledGraph[S]) route(ctx context.Context, at string, state S) (string, error) {
 	e := g.edges[at]
-	if e.router == nil {
+	if e.router == nil { // 如果不存在路由函数
 		return e.to, nil
 	}
 
+	// 根据路由函数选择下一节点
 	to, err := e.router(ctx, state)
 	if err != nil {
 		return "", fmt.Errorf("edge from %q: %w", at, err)
 	}
 
-	if _, ok := g.nodes[to]; !ok && to != END {
+	if _, ok := g.nodes[to]; !ok && to != END { // 如果不存在目标节点
 		return "", fmt.Errorf("edge from %q: routed to unknown node %q", at, to)
 	}
 
@@ -158,6 +160,7 @@ func (g *CompiledGraph[S]) route(ctx context.Context, at string, state S) (strin
 func (g *CompiledGraph[S]) StreamFrom(ctx context.Context, from Step[S]) iter.Seq2[Step[S], error] {
 	return func(yield func(Step[S], error) bool) {
 		at, state := from.Node, from.State
+		// 既不是开始节点也没登记在册
 		if _, ok := g.nodes[at]; !ok && at != START {
 			yield(Step[S]{Node: at, State: state}, fmt.Errorf("resume from unknown node %q", at))
 			return

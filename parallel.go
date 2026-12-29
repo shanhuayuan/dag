@@ -6,10 +6,14 @@ import (
 	"sync"
 )
 
+// Parallel
+//   - base 为执行并行节点前的原始状态
+//   - results 为并行节点执行后返回的状态集合
+//   - branches 为并行节点中的所有节点
 func Parallel[S any](merge func(ctx context.Context, base S, results []S) (S, error), branches ...Node[S]) Node[S] {
 	return func(ctx context.Context, state S) (S, error) {
 		if merge == nil {
-			return state, fmt.Errorf("minigraph: Parallel with nil merge")
+			return state, fmt.Errorf("Parallel with nil merge")
 		}
 		bctx, cancel := context.WithCancel(ctx)
 		defer cancel()
