@@ -23,7 +23,6 @@ type edge[S any] struct {
 	router Router[S]
 }
 
-
 type Graph[S any] struct {
 	nodes map[string]Node[S]
 	edges map[string]edge[S]
@@ -34,6 +33,7 @@ func NewGraph[S any]() *Graph[S] {
 	return &Graph[S]{
 		nodes: map[string]Node[S]{},
 		edges: map[string]edge[S]{},
+		errs:  make([]error, 0),
 	}
 }
 

@@ -8,5 +8,5 @@ type Interrupt struct {
 }
 
 func (i *Interrupt) Error() string {
-	return fmt.Sprintf("minigraph: interrupted at %q: %v", i.Node, i.Payload)
+	return fmt.Sprintf("interrupted at %q: %v", i.Node, i.Payload)
 }
